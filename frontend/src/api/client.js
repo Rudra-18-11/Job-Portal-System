@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://localhost:8080/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
 const TOKEN_STORAGE_KEY = 'jobportal_token';
 
@@ -39,11 +39,19 @@ async function request(path, { method = 'GET', body = null, auth = true } = {}) 
     }
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers,
-    body: body !== null ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: body !== null ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(
+      `Cannot connect to backend API at ${API_BASE}. Make sure the Spring Boot server is running on port 8080.`,
+      0,
+    );
+  }
 
   if (response.status === 204) {
     return null;

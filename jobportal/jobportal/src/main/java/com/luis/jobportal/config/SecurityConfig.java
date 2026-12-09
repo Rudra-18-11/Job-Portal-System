@@ -42,7 +42,7 @@ public class SecurityConfig {
     @Value("${app.jwt.secret:jobportal-dev-secret-key-change-in-production-32bytes-minimum}")
     private String jwtSecret;
 
-    @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}")
+    @Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000}")
     private List<String> allowedOrigins;
 
     @Bean
@@ -53,7 +53,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/", "/api/health").permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/jobs/my").hasRole("RECRUITER")
                         .requestMatchers(HttpMethod.GET, "/api/jobs/*/applications").hasRole("RECRUITER")
